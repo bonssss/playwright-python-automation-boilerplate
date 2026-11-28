@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 
+import allure
 from playwright.sync_api import Page, expect
 
 from pages.base_page import BasePage
@@ -23,18 +24,22 @@ class ForgotPasswordPage(BasePage):
         self.verify_button = page.get_by_role("button", name=re.compile(r"verify\s+otp", re.I))
         self.success_message = page.get_by_text(re.compile(r"success|reset", re.I))
 
+    @allure.step("Open forgot-password flow")
     def open_forgot_password(self) -> None:
         self.forgot_password_link.click()
 
+    @allure.step("Request OTP for {email}")
     def request_otp(self, email: str) -> None:
         self.email_input.fill(email)
         self.send_otp_button.click()
         # Auto-wait replaces the old fixed time.sleep(5).
         expect(self.otp_input).to_be_visible()
 
+    @allure.step("Verify OTP")
     def verify_otp(self, otp: str) -> None:
         self.otp_input.fill(otp)
         self.verify_button.click()
 
+    @allure.step("Assert password reset succeeded")
     def expect_success(self) -> None:
         expect(self.success_message).to_be_visible()

@@ -15,8 +15,13 @@ concurrency:
 
 jobs:
   test:
+    name: ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
 
     steps:
       - name: Checkout repository
@@ -41,19 +46,22 @@ jobs:
       # absent, so a fork with no configured secrets still passes.
       - name: Run tests
         env:
+          BROWSER: ${{ matrix.browser }}
+          HEADLESS: "true"
+          VIDEO: retain-on-failure
+          TRACE: retain-on-failure
           BASE_URL: ${{ secrets.BASE_URL }}
           USER_NAME: ${{ secrets.USER_NAME }}
           PASSWORD: ${{ secrets.PASSWORD }}
           TEST_OTP: ${{ secrets.TEST_OTP }}
-          HEADLESS: "true"
-        run: pytest
+        run: pytest -n auto
 
-      - name: Upload report and screenshots
+      - name: Upload report and artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: |
-            reports/report.html
-            reports/screenshots/
+            reports/
+            allure-results/
           if-no-files-found: ignore

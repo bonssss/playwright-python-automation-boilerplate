@@ -1,7 +1,9 @@
 """Root pytest configuration: plugin registration and cross-cutting hooks."""
 
+import allure
 import pytest
 
+from utils.artifacts import mark_failed
 from utils.logger import get_logger
 from utils.screenshot import take_screenshot
 
@@ -18,6 +20,7 @@ def pytest_runtest_makereport(item, call):
     if report.when != "call" or not report.failed:
         return
 
+    mark_failed(item.nodeid)
     page = item.funcargs.get("browser_page")
     if page is None:
         return
@@ -25,3 +28,8 @@ def pytest_runtest_makereport(item, call):
     path = take_screenshot(page, item.nodeid)
     if path:
         log.error("Screenshot for {} saved to {}", item.nodeid, path)
+        allure.attach.file(
+            path,
+            name="failure-screenshot",
+            attachment_type=allure.attachment_type.PNG,
+        )

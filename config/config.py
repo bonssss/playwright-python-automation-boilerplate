@@ -52,9 +52,18 @@ class Config:
     # Output
     REPORT_DIR = os.getenv("REPORT_DIR", "reports")
     SCREENSHOT_DIR = os.getenv("SCREENSHOT_DIR", "reports/screenshots")
+    VIDEO_DIR = os.getenv("VIDEO_DIR", "reports/videos")
+    TRACE_DIR = os.getenv("TRACE_DIR", "reports/traces")
+    ALLURE_RESULTS = os.getenv("ALLURE_RESULTS", "allure-results")
     LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO").upper()
 
+    # Diagnostics. "on" keeps artifacts for every test, "retain-on-failure"
+    # keeps them only when the test fails, "off" disables capture.
+    VIDEO = os.getenv("VIDEO", "off").strip().lower()
+    TRACE = os.getenv("TRACE", "off").strip().lower()
+
     SUPPORTED_BROWSERS = ("chromium", "firefox", "webkit")
+    CAPTURE_MODES = ("off", "on", "retain-on-failure")
 
     @classmethod
     def validate(cls) -> None:
@@ -68,6 +77,11 @@ class Config:
             raise ValueError("DEFAULT_TIMEOUT must be greater than zero")
         if cls.VIEWPORT_WIDTH <= 0 or cls.VIEWPORT_HEIGHT <= 0:
             raise ValueError("Viewport dimensions must be greater than zero")
+        for name, value in (("VIDEO", cls.VIDEO), ("TRACE", cls.TRACE)):
+            if value not in cls.CAPTURE_MODES:
+                raise ValueError(
+                    f"Unsupported {name}={value!r}. Choose one of: {', '.join(cls.CAPTURE_MODES)}"
+                )
 
     @classmethod
     def app_is_configured(cls) -> bool:
