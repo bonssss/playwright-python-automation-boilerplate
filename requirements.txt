@@ -1,6 +1,6 @@
-playwright
-pytest
-pytest-playwright
-python-dotenv
-loguru
-pytest-html
+# Pinned for reproducible installs. Python 3.11+ recommended.
+playwright==1.65.2
+pytest==9.2.0
+pytest-html==4.2.0
+python-dotenv==1.2.4
+loguru==0.8.0

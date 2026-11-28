@@ -1,21 +1,36 @@
-from playwright.sync_api import Page
+"""Template page object for your application's login page.
+
+Replace the locators and ``expect_logged_in`` assertion with selectors that
+match your app. Prefer named roles or data-test attributes over positional
+XPath expressions such as ``(//input[...])[1]``.
+"""
+
+from __future__ import annotations
+
+import re
+
+from playwright.sync_api import Page, expect
+
+from config.config import Config
 from pages.base_page import BasePage
-from config.config import USER_NAME, PASSWORD
-import time
+
 
 class LoginPage(BasePage):
-    def __init__(self, page: Page):
+    def __init__(self, page: Page) -> None:
         super().__init__(page)
-        self.phone_input = page.locator("(//input[@placeholder='Email or Username'])[1]")
-        self.password_input = page.locator("(//input[@placeholder='Password'])[1]")
+        self.username_input = page.get_by_placeholder("Email or Username")
+        self.password_input = page.get_by_placeholder("Password")
         self.login_button = page.get_by_role("button", name="Sign In")
-    def enter_phone(self):
-        self.phone_input.fill(USER_NAME)
-        
-    def enter_password(self):
-        self.password_input.fill(PASSWORD)
-    def click_login(self):
-        self.login_button.click()
-        time.sleep(5)  # Wait for 5 seconds after clicking login
 
-        
+    def open(self) -> None:
+        self.navigate(Config.BASE_URL)
+
+    def login(self, username: str | None = None, password: str | None = None) -> None:
+        """Log in with explicit values, or fall back to configured credentials."""
+        self.username_input.fill(username if username is not None else Config.USER_NAME)
+        self.password_input.fill(password if password is not None else Config.PASSWORD)
+        self.login_button.click()
+
+    def expect_logged_in(self, title_pattern: str = "Dashboard") -> None:
+        """Wait for the post-login state instead of sleeping for a fixed time."""
+        expect(self.page).to_have_title(re.compile(title_pattern, re.IGNORECASE))

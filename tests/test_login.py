@@ -1,18 +1,18 @@
+"""Example test for your own application's login page.
+
+Requires BASE_URL, USER_NAME and PASSWORD in .env; skips with a clear reason
+when they are not configured. Run only these with ``pytest -m app``.
+"""
+
+import pytest
+
 from pages.login_page import LoginPage
-from config.config import BASE_URL
-def test_login(browser_page):
-    page = browser_page
 
-    login_page = LoginPage(page)
-    login_page.navigate(BASE_URL)
-    login_page.enter_phone()
-    login_page.enter_password()
-    login_page.click_login()
-    print()
 
-    print("logged in")
+@pytest.mark.app
+def test_login_with_valid_credentials(app_page):
+    login_page = LoginPage(app_page)
+    login_page.open()
+    login_page.login()
 
-   
-
-    # Optional: verify successful login
-    # assert "Dashboard" in page.title()
+    login_page.expect_logged_in()

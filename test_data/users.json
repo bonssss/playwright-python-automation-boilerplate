@@ -1,0 +1,14 @@
+{
+  "valid_user": {
+    "username": "standard_user",
+    "password": "secret_sauce"
+  },
+  "locked_out_user": {
+    "username": "locked_out_user",
+    "password": "secret_sauce"
+  },
+  "invalid_user": {
+    "username": "not_a_real_user",
+    "password": "wrong_password"
+  }
+}
