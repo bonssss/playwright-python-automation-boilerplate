@@ -17,4 +17,6 @@ env/
 
 # Generated reports and artifacts
 reports/
+allure-results/
+allure-report/
 *.log
